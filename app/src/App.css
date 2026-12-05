@@ -2349,3 +2349,29 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* =========================================================
+   Scheduled vs actual stop times (#85)
+   ========================================================= */
+.stop-times-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stop-times-name {
+  font-weight: 700;
+  color: var(--text-primary);
+  flex: 1 1 140px;
+}
+
+.stop-times-value {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.stop-times-difference {
+  font-weight: 600;
+  color: var(--text-primary);
+}
