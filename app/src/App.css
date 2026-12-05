@@ -2341,6 +2341,7 @@
   margin-top: 16px;
   font-size: 13px;
   color: var(--text-muted);
+}
 .next-stops-delay {
   color: var(--error-text);
 }
