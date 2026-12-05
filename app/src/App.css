@@ -2349,3 +2349,43 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
+
+/* =========================================================
+   Trip progress (#83)
+   ========================================================= */
+.trip-progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trip-progress-head,
+.trip-progress-stops {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.trip-progress-route {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.trip-progress-bus,
+.trip-progress-next {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.trip-progress-head .schedule-departure-time {
+  margin-left: auto;
+}
+
+.trip-progress-last {
+  font-weight: 600;
+}
+
+.trip-progress-earlier-heading {
+  margin: 24px 0 8px;
+}
