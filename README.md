@@ -6,9 +6,12 @@
 
 A web-based system that helps Kuwait University students view bus routes, stops, estimated arrival times, reported bus locations, and trip status. Transportation staff can manage buses, routes, schedules, trips, and delays through the system.
 
-> **Current phase: Phase 5 — Sprint 3** (Phase Lead: Roqaya Aldurai)
+> **Current phase: Phase 6 — Final sprint** (Phase Lead: Sara Alshamsi)
 >
-> We are building the third set of stories from the backlog, finishing the work moved from Phase 4 and redesigning the app to match prototype v2, released on the running system at the address below. What is being built, and by whom, is on the board.
+> We are finishing the last stories from the backlog and the two Phase 5 follow-ups, released on the running system at the address below, and preparing for demo day. What is being built, and by whom, is on the board.
+>
+> - **Thursday 10 December, 11:59 pm:** feature freeze, the `phase-6` tag, and the pitch materials in [`docs/pitch/`](docs/pitch/).
+> - **Monday 14 December, 8:00 am:** demo day. A 5-minute live pitch and demo, then 5 minutes of questions.
 >
 > See [`docs/how-we-work.md`](docs/how-we-work.md) for the project workflow and phase requirements.
 >
@@ -43,6 +46,7 @@ Both are confirmed, so no KU mailbox is needed.
 | see what the team agreed to | [docs/team-agreement.md](docs/team-agreement.md) |
 | record what the AI cost us | [docs/finops-ledger.md](docs/finops-ledger.md) |
 | write the note for this phase | [docs/delivery-notes/](docs/delivery-notes/) |
+| prepare for demo day — summary, ask slide, numbers, roles | [docs/pitch/](docs/pitch/) |
 | get unstuck | [docs/how-we-work.md](docs/how-we-work.md#when-you-are-stuck) |
 
 `AGENTS.md` holds the same rules, written for your AI assistant. You do not need to read
@@ -73,7 +77,7 @@ cuts the tag.
 | 3 — sprint 1 | Abdulrahman Alyaseen | Wed 21 Oct |
 | 4 — sprint 2 | Zeinab Mohammed Sharif | Wed 4 Nov |
 | 5 — sprint 3 | Roqaya Aldurai | Wed 18 Nov |
-| 6 — final sprint | Sara Alshamsi | Wed 9 Dec |
+| 6 — final sprint | Sara Alshamsi | Thu 10 Dec |
 
 ## What is in this repository
 
@@ -93,6 +97,7 @@ cuts the tag.
 | `docs/prompts.md` | Prompts you can copy into your AI assistant. |
 | `docs/finops-ledger.md` | One section per sprint: the model you chose and what it cost. |
 | `docs/delivery-notes/` | One note per phase, `phase-1.md` … `phase-6.md`. |
+| `docs/pitch/` | Demo day materials: the one-page summary in English and Arabic, the ask slide, the numbers sheet, and the roles table. |
 | `prototype/` | The Design Lead's HTML prototype and the screen list. |
 
  
