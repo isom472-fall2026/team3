@@ -16,6 +16,7 @@ import AddRoutePage from './AddRoutePage.jsx'
 import SetStopTimesPage from './SetStopTimesPage.jsx'
 import ManageRoutesPage from './ManageRoutesPage.jsx'
 import SlowestDeparturesPage from './SlowestDeparturesPage.jsx'
+import StopTimesPage from './StopTimesPage.jsx'
 import ArrivalsPage from './ArrivalsPage.jsx'
 import DashboardPage from './DashboardPage.jsx'
 import NotStartedPage from './NotStartedPage.jsx'
@@ -54,6 +55,7 @@ export const pages = [
   { path: 'test-bus', label: 'Test bus', section: 'trips', component: TestBusPage, staffOnly: true },
   { path: 'stopped-location', label: 'Stopped location', section: 'trips', component: StoppedLocationPage, staffOnly: true },
   { path: 'history', label: 'Trip history', section: 'trips', component: HistoryPage, staffOnly: true },
+  { path: 'stop-times', label: 'Scheduled vs actual', section: 'trips', component: StopTimesPage, staffOnly: true },
   { path: 'trip-progress', label: 'Trip progress', section: 'trips', component: TripProgressPage, staffOnly: true },
   { path: 'trip-times', label: 'Trip times', section: 'trips', component: SlowestDeparturesPage, staffOnly: true },
   { path: 'add-route', label: 'Add route', section: 'manage', component: AddRoutePage, staffOnly: true },
