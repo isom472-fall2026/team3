@@ -25,6 +25,7 @@ export function routeDelayAverages(routes, trips, delays, today) {
         COUNTED_STATUSES.includes(t.status) &&
         days.has(t.trip_date),
     )
+    // A trip with no delay_logs row ran on time, so it counts as 0 rather than being left out.
     const total = routeTrips.reduce((sum, t) => sum + (largestDelay.get(t.id) ?? 0), 0)
     return {
       id: route.id,
