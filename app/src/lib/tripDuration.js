@@ -9,5 +9,7 @@ export function tripDurationMinutes(actualStart, actualCompletion) {
 export function durationLabel(status, actualStart, actualCompletion) {
   if ((status || '').toLowerCase() !== 'completed') return 'Not completed'
   if (!actualStart || !actualCompletion) return 'Not recorded'
+  // A completion before the start means a time was entered wrong; a negative duration would mislead.
+  if (new Date(actualCompletion) < new Date(actualStart)) return 'Not recorded'
   return `${tripDurationMinutes(actualStart, actualCompletion)} min`
 }
