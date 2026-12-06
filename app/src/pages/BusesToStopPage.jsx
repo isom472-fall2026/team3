@@ -109,7 +109,11 @@ function BusesToStopPage() {
             <li key={trip.id} className="schedule-departure-item" data-trip-id={trip.id}>
               <span>Bus {trip.buses?.bus_number}</span>
               <span>{trip.schedules?.routes?.name}</span>
-              <span className="trip-arrivals-time">{estimate ? kuwaitClock(estimate) : ''}</span>
+              {estimate ? (
+                <span className="trip-arrivals-time">{kuwaitClock(estimate)}</span>
+              ) : (
+                <span className="trip-arrivals-none">No estimate</span>
+              )}
             </li>
           ))}
         </ul>
