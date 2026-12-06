@@ -47,6 +47,10 @@ async function loadBusesToStop(stopId) {
   return { stop: stop.data, buses }
 }
 
+// A new arrival or delay must show within 5 seconds, so reload more often than that,
+// as Not started (#108) does.
+const REFRESH_MS = 3000
+
 // Every bus coming to the stop chosen on the Stops page (#46).
 function BusesToStopPage() {
   const [searchParams] = useSearchParams()
@@ -56,10 +60,19 @@ function BusesToStopPage() {
   useEffect(() => {
     if (!stopId) return
     let isMounted = true
-    loadBusesToStop(stopId)
-      .then((data) => { if (isMounted) setResult({ stopId, data, error: false }) })
-      .catch(() => { if (isMounted) setResult({ stopId, data: null, error: true }) })
-    return () => { isMounted = false }
+    const refresh = () =>
+      loadBusesToStop(stopId)
+        .then((data) => { if (isMounted) setResult({ stopId, data, error: false }) })
+        .catch(() => {
+          // After the first load, a failed refresh keeps the last list on screen.
+          if (isMounted) setResult((prev) => (prev.stopId === stopId ? prev : { stopId, data: null, error: true }))
+        })
+    refresh()
+    const id = setInterval(refresh, REFRESH_MS)
+    return () => {
+      isMounted = false
+      clearInterval(id)
+    }
   }, [stopId])
 
   if (!stopId) {
