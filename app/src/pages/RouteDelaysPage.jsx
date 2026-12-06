@@ -84,8 +84,14 @@ function RouteDelaysPage() {
                       <div className="dashboard-not-enough" id={`route-future-${r.id}`}>{futureNote(r.future)}</div>
                     )}
                   </td>
-                  <td>{r.average !== null ? `${r.average} min` : '—'}</td>
-                  <td>{r.trips}</td>
+                  {r.trips > 0 ? (
+                    <>
+                      <td>{r.average} min</td>
+                      <td>{r.trips}</td>
+                    </>
+                  ) : (
+                    <td colSpan="2" className="dashboard-not-enough" id={`route-no-trips-${r.id}`}>No trips</td>
+                  )}
                 </tr>
               ))}
             </tbody>
