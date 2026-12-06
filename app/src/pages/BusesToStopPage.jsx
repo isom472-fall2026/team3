@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../lib/supabase.js'
-import { kuwaitToday } from '../lib/kuwaitTime.js'
-import { busesOnTheWay } from '../lib/busesToStop.js'
+import { kuwaitClock, kuwaitToday } from '../lib/kuwaitTime.js'
+import { busesOnTheWay, bySoonest, estimateFor } from '../lib/busesToStop.js'
 
 async function loadBusesToStop(stopId) {
   const [stop, routeStops, trips] = await Promise.all([
@@ -10,7 +10,7 @@ async function loadBusesToStop(stopId) {
     supabase.from('routes_stops').select('id, route_id').eq('stop_id', stopId),
     supabase
       .from('trips')
-      .select('id, schedule_id, buses(bus_number), schedules(route_id, routes(name))')
+      .select('id, schedule_id, trip_date, buses(bus_number), schedules(route_id, routes(name))')
       .eq('status', 'active')
       .eq('trip_date', kuwaitToday()),
   ])
@@ -19,18 +19,32 @@ async function loadBusesToStop(stopId) {
 
   const routeStopIds = routeStops.data.map((rs) => rs.id)
   const tripIds = trips.data.map((t) => t.id)
-  let updates = []
-  if (routeStopIds.length > 0 && tripIds.length > 0) {
-    const result = await supabase
+  if (routeStopIds.length === 0 || tripIds.length === 0) return { stop: stop.data, buses: [] }
+
+  const scheduleIds = [...new Set(trips.data.map((t) => t.schedule_id))]
+  const [updates, stopTimes, delays] = await Promise.all([
+    supabase
       .from('trip_stop_updates')
       .select('trips_id, routes_stop_id, actual_arrival_time')
       .in('trips_id', tripIds)
-      .in('routes_stop_id', routeStopIds)
-    if (result.error) throw result.error
-    updates = result.data
-  }
+      .in('routes_stop_id', routeStopIds),
+    supabase
+      .from('scheduled_stop_times')
+      .select('schedule_id, route_stop_id, expected_arrival_time')
+      .in('schedule_id', scheduleIds)
+      .in('route_stop_id', routeStopIds),
+    supabase
+      .from('delay_logs')
+      .select('trip_id, delay_minutes, logged_at')
+      .in('trip_id', tripIds),
+  ])
+  const failedDetail = [updates, stopTimes, delays].find((r) => r.error)
+  if (failedDetail) throw failedDetail.error
 
-  return { stop: stop.data, buses: busesOnTheWay(routeStops.data, trips.data, updates) }
+  const buses = busesOnTheWay(routeStops.data, trips.data, updates.data)
+    .map((bus) => ({ ...bus, estimate: estimateFor(bus, stopTimes.data, delays.data) }))
+    .sort(bySoonest)
+  return { stop: stop.data, buses }
 }
 
 // Every bus coming to the stop chosen on the Stops page (#46).
@@ -78,10 +92,11 @@ function BusesToStopPage() {
 
       {loaded && result.data && (
         <ul className="schedule-departure-list" id="buses-to-stop-list">
-          {result.data.buses.map(({ trip }) => (
+          {result.data.buses.map(({ trip, estimate }) => (
             <li key={trip.id} className="schedule-departure-item" data-trip-id={trip.id}>
               <span>Bus {trip.buses?.bus_number}</span>
               <span>{trip.schedules?.routes?.name}</span>
+              <span className="trip-arrivals-time">{estimate ? kuwaitClock(estimate) : ''}</span>
             </li>
           ))}
         </ul>

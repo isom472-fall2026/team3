@@ -16,3 +16,33 @@ export function busesOnTheWay(routeStopsAtStop, trips, updates) {
     return ahead ? [{ trip, routeStopId: ahead.id }] : []
   })
 }
+
+// The same "latest delay" rule as #32: newest logged_at wins, and only a positive delay moves the time.
+function latestDelayMinutes(tripId, delays) {
+  const latest = (delays || [])
+    .filter((d) => d.trip_id === tripId && d.logged_at)
+    .sort((a, b) => Date.parse(b.logged_at) - Date.parse(a.logged_at))[0]
+  return latest?.delay_minutes > 0 ? latest.delay_minutes : 0
+}
+
+// Timetable times are Kuwait local time on the trip's date; Kuwait is UTC+3 all year.
+function kuwaitInstant(tripDate, time) {
+  return new Date(`${tripDate}T${time.slice(0, 8)}+03:00`)
+}
+
+// expected_arrival_time at this stop plus the trip's latest delay, or null when there is no time.
+export function estimateFor({ trip, routeStopId }, stopTimes, delays) {
+  const expected = (stopTimes || []).find(
+    (st) => st.schedule_id === trip.schedule_id && st.route_stop_id === routeStopId,
+  )?.expected_arrival_time
+  if (!expected) return null
+  const delay = latestDelayMinutes(trip.id, delays)
+  return new Date(kuwaitInstant(trip.trip_date, expected).getTime() + delay * 60000)
+}
+
+// Soonest first; a bus with no estimate cannot be placed in time, so it goes last.
+export function bySoonest(a, b) {
+  if (!a.estimate) return b.estimate ? 1 : 0
+  if (!b.estimate) return -1
+  return a.estimate - b.estimate
+}
