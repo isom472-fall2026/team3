@@ -1,6 +1,14 @@
 import { useEffect, useState, useMemo, useCallback } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { durationLabel, needsTimeCheck } from '../lib/tripDuration.js'
+import { durationLabel, durationMinutes, needsTimeCheck } from '../lib/tripDuration.js'
+
+function tripDuration(trip) {
+  return durationMinutes(
+    trip.status,
+    trip.actual_start_time || trip.actual_start,
+    trip.actual_completion_time || trip.actual_completion
+  )
+}
 
 function getPast7DaysRange() {
   const today = new Date()
@@ -386,6 +394,15 @@ function WeeklyTripHistory({ user }) {
         b.route_name ||
         ''
 
+      if (sortBy === 'duration_desc') {
+        const durationA = tripDuration(a)
+        const durationB = tripDuration(b)
+        // Trips with no duration to compare go to the bottom, newest first.
+        if (durationA === null && durationB === null) return dateB.localeCompare(dateA)
+        if (durationA === null) return 1
+        if (durationB === null) return -1
+        return durationB - durationA
+      }
       if (sortBy === 'date_desc') {
         const cmp = dateB.localeCompare(dateA)
         return cmp !== 0 ? cmp : routeA.localeCompare(routeB)
@@ -537,6 +554,7 @@ function WeeklyTripHistory({ user }) {
               <option value="date_asc">Trip Date (Oldest first)</option>
               <option value="route_asc">Route Name (A → Z)</option>
               <option value="route_desc">Route Name (Z → A)</option>
+              <option value="duration_desc">Duration (Longest first)</option>
             </select>
           </div>
 

@@ -5,19 +5,26 @@ export function tripDurationMinutes(actualStart, actualCompletion) {
   return Math.round((completion - start) / 60000)
 }
 
+// The duration in minutes, or null when the trip has no duration to show.
+export function durationMinutes(status, actualStart, actualCompletion) {
+  if ((status || '').toLowerCase() !== 'completed') return null
+  if (!actualStart || !actualCompletion) return null
+  // A completion before the start means a time was entered wrong; a negative duration would mislead.
+  if (new Date(actualCompletion) < new Date(actualStart)) return null
+  return tripDurationMinutes(actualStart, actualCompletion)
+}
+
 // Only a completed trip has a duration; any other status has not finished yet.
 export function durationLabel(status, actualStart, actualCompletion) {
   if ((status || '').toLowerCase() !== 'completed') return 'Not completed'
-  if (!actualStart || !actualCompletion) return 'Not recorded'
-  // A completion before the start means a time was entered wrong; a negative duration would mislead.
-  if (new Date(actualCompletion) < new Date(actualStart)) return 'Not recorded'
-  return `${tripDurationMinutes(actualStart, actualCompletion)} min`
+  const minutes = durationMinutes(status, actualStart, actualCompletion)
+  return minutes === null ? 'Not recorded' : `${minutes} min`
 }
 
 // No campus trip takes four hours, so a longer one almost certainly has a time entered wrong.
 const LONGEST_BELIEVABLE_MINUTES = 240
 
 export function needsTimeCheck(status, actualStart, actualCompletion) {
-  if (!durationLabel(status, actualStart, actualCompletion).endsWith(' min')) return false
-  return tripDurationMinutes(actualStart, actualCompletion) > LONGEST_BELIEVABLE_MINUTES
+  const minutes = durationMinutes(status, actualStart, actualCompletion)
+  return minutes !== null && minutes > LONGEST_BELIEVABLE_MINUTES
 }
