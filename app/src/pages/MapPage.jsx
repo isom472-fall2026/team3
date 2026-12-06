@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { useMap } from 'react-leaflet'
 import BusMap from '../components/BusMap.jsx'
 import BusMarker from '../components/BusMarker.jsx'
@@ -52,6 +52,8 @@ function MapPage({ user }) {
   const location = useLocation()
 
   const stopId = searchParams.get('stop') || searchParams.get('stopId')
+  // #92: a row on Dashboard → Late trips opens the map at that trip's bus.
+  const tripId = searchParams.get('trip')
 
   // Seed from navigation state if the state stop matches the query param (or no param).
   const inlineStop = location.state?.stop ?? null
@@ -146,12 +148,18 @@ function MapPage({ user }) {
     }
   }, [])
 
+  const focusBus = tripId ? buses.find((bus) => bus.tripId === tripId) ?? null : null
+  const focusOnMap =
+    focusBus?.location && isInKuwait(focusBus.location.latitude, focusBus.location.longitude)
+  // The trip's own tab is shown, whichever tab was open before.
+  const shownType = focusBus?.serviceType ?? serviceType
+
   // #98: choosing a route keeps only its buses; 'all' keeps every bus in the tab.
   // The filter runs on the live list, so markers keep moving while a route is chosen.
   const busesInTab = buses.filter(
     (bus) =>
-      bus.serviceType === serviceType &&
-      (selectedRouteId === 'all' || bus.routeId === selectedRouteId)
+      bus.serviceType === shownType &&
+      (focusBus || selectedRouteId === 'all' || bus.routeId === selectedRouteId)
   )
   const onMap = busesInTab.filter(
     (bus) => bus.location && isInKuwait(bus.location.latitude, bus.location.longitude)
@@ -169,7 +177,9 @@ function MapPage({ user }) {
     : null
   const mapView = stopCenter
     ? { center: stopCenter, zoom: 17 }
-    : MAP_VIEWS[serviceType]
+    : focusOnMap
+      ? { center: [focusBus.location.latitude, focusBus.location.longitude], zoom: 16 }
+      : MAP_VIEWS[shownType] ?? MAP_VIEWS.on_campus
 
   // #121: "Show on map" on a route opens the map with ?route=<id>: draw that route's stops.
   const routeParam = searchParams.get('route')
@@ -182,8 +192,21 @@ function MapPage({ user }) {
         <p>Where the buses are right now.</p>
       </div>
 
-      {/* Only show the tab bar when not in stop-view mode. */}
-      {!selectedStop && (
+      {focusBus && !selectedStop && (
+        <div className="selected-stop-banner" id="selected-trip-banner">
+          Showing trip: <strong>Bus {focusBus.busNumber}</strong>
+          {focusBus.routeName && <span> · {focusBus.routeName}</span>}
+          {!focusOnMap && <span className="map-unplaced-note"> — Location not available</span>}
+          <Link to="/map" className="selected-trip-clear" id="selected-trip-clear">Show all buses</Link>
+        </div>
+      )}
+
+      {tripId && !focusBus && !loading && !error && !selectedStop && (
+        <p className="map-status" id="trip-not-running-message">This trip is not running any more.</p>
+      )}
+
+      {/* Only show the tab bar when not in stop-view or trip-view mode. */}
+      {!selectedStop && !focusBus && (
         <div className="bus-tabs-nav map-type-tabs" role="tablist" aria-label="Route type">
           {TABS.map((tab) => (
             <button
@@ -204,7 +227,7 @@ function MapPage({ user }) {
         </div>
       )}
 
-      {!selectedStop && (
+      {!selectedStop && !focusBus && (
         <div className="schedule-route-selector" id="route-filter-bar">
           <label className="schedule-route-label" htmlFor="route-filter">
             Route
@@ -270,9 +293,9 @@ function MapPage({ user }) {
 
       {/* A new key re-creates the map when the stop changes or the tab switches. */}
       <BusMap
-        key={selectedStop ? `stop-${selectedStop.id}` : serviceType}
+        key={selectedStop ? `stop-${selectedStop.id}` : focusBus ? `trip-${focusBus.tripId}` : shownType}
         view={mapView}
-        label={selectedStop ? `Map centred on stop ${selectedStop.name ?? ''}` : (serviceType === 'on_campus' ? 'On-campus bus map' : 'Off-campus bus map')}
+        label={selectedStop ? `Map centred on stop ${selectedStop.name ?? ''}` : focusBus ? `Map centred on bus ${focusBus.busNumber}` : (shownType === 'on_campus' ? 'On-campus bus map' : 'Off-campus bus map')}
       >
         {stopCenter && <MapRecenter center={stopCenter} zoom={17} />}
         {selectedStop && <StopMarker stop={selectedStop} routes={stopRoutes} />}

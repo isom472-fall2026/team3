@@ -2416,3 +2416,58 @@
   font-weight: 600;
   color: var(--text-primary);
 }
+
+/* =========================================================
+   Late trips (#92)
+   ========================================================= */
+.late-trip-item {
+  padding: 0;
+}
+
+.late-trip-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.late-trip-link:hover,
+.late-trip-link:focus-visible {
+  background: var(--gray-200);
+}
+
+.late-trip-bus {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.late-trip-route,
+.late-trip-stop {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.late-trip-delay {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.late-trip-stop {
+  flex-basis: 100%;
+}
+
+.selected-trip-clear {
+  margin-left: auto;
+  font-weight: 700;
+}
