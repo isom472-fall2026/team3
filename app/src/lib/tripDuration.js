@@ -8,5 +8,6 @@ export function tripDurationMinutes(actualStart, actualCompletion) {
 // Only a completed trip has a duration; any other status has not finished yet.
 export function durationLabel(status, actualStart, actualCompletion) {
   if ((status || '').toLowerCase() !== 'completed') return 'Not completed'
+  if (!actualStart || !actualCompletion) return 'Not recorded'
   return `${tripDurationMinutes(actualStart, actualCompletion)} min`
 }
