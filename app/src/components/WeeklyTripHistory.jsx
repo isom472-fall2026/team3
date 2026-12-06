@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { durationLabel } from '../lib/tripDuration.js'
+import { durationLabel, needsTimeCheck } from '../lib/tripDuration.js'
 
 function getPast7DaysRange() {
   const today = new Date()
@@ -699,6 +699,11 @@ function WeeklyTripHistory({ user }) {
                         <span className="time-tag" id={`duration-${trip.id}`}>
                           {durationLabel(trip.status, actualStart, actualCompletion)}
                         </span>
+                        {needsTimeCheck(trip.status, actualStart, actualCompletion) && (
+                          <span className="time-tag trip-delay-late" id={`check-times-${trip.id}`}>
+                            Check times
+                          </span>
+                        )}
                       </td>
 
                       <td className="cell-status">

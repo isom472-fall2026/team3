@@ -13,3 +13,11 @@ export function durationLabel(status, actualStart, actualCompletion) {
   if (new Date(actualCompletion) < new Date(actualStart)) return 'Not recorded'
   return `${tripDurationMinutes(actualStart, actualCompletion)} min`
 }
+
+// No campus trip takes four hours, so a longer one almost certainly has a time entered wrong.
+const LONGEST_BELIEVABLE_MINUTES = 240
+
+export function needsTimeCheck(status, actualStart, actualCompletion) {
+  if (!durationLabel(status, actualStart, actualCompletion).endsWith(' min')) return false
+  return tripDurationMinutes(actualStart, actualCompletion) > LONGEST_BELIEVABLE_MINUTES
+}
