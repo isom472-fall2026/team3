@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { supabase } from '../lib/supabase.js'
+import { kuwaitToday } from '../lib/kuwaitTime.js'
+import { busesOnTheWay } from '../lib/busesToStop.js'
+
+async function loadBusesToStop(stopId) {
+  const [stop, routeStops, trips] = await Promise.all([
+    supabase.from('stops').select('id, name').eq('id', stopId).single(),
+    supabase.from('routes_stops').select('id, route_id').eq('stop_id', stopId),
+    supabase
+      .from('trips')
+      .select('id, schedule_id, buses(bus_number), schedules(route_id, routes(name))')
+      .eq('status', 'active')
+      .eq('trip_date', kuwaitToday()),
+  ])
+  const failed = [stop, routeStops, trips].find((r) => r.error)
+  if (failed) throw failed.error
+
+  const routeStopIds = routeStops.data.map((rs) => rs.id)
+  const tripIds = trips.data.map((t) => t.id)
+  let updates = []
+  if (routeStopIds.length > 0 && tripIds.length > 0) {
+    const result = await supabase
+      .from('trip_stop_updates')
+      .select('trips_id, routes_stop_id, actual_arrival_time')
+      .in('trips_id', tripIds)
+      .in('routes_stop_id', routeStopIds)
+    if (result.error) throw result.error
+    updates = result.data
+  }
+
+  return { stop: stop.data, buses: busesOnTheWay(routeStops.data, trips.data, updates) }
+}
+
+// Every bus coming to the stop chosen on the Stops page (#46).
+function BusesToStopPage() {
+  const [searchParams] = useSearchParams()
+  const stopId = searchParams.get('stop')
+  const [result, setResult] = useState({ stopId: null, data: null, error: false })
+
+  useEffect(() => {
+    if (!stopId) return
+    let isMounted = true
+    loadBusesToStop(stopId)
+      .then((data) => { if (isMounted) setResult({ stopId, data, error: false }) })
+      .catch(() => { if (isMounted) setResult({ stopId, data: null, error: true }) })
+    return () => { isMounted = false }
+  }, [stopId])
+
+  if (!stopId) {
+    return (
+      <div className="bus-confirmed-section" id="buses-to-stop-page">
+        <div className="bus-content-intro">
+          <h2>Buses on the way</h2>
+          <p>Choose a stop on the <Link to="/stops">Stops</Link> page to see the buses coming to it.</p>
+        </div>
+      </div>
+    )
+  }
+
+  const loaded = result.stopId === stopId
+
+  return (
+    <div className="bus-confirmed-section" id="buses-to-stop-page">
+      <div className="bus-content-intro">
+        <h2>Buses on the way{loaded && result.data ? ` to ${result.data.stop.name}` : ''}</h2>
+        <p><Link to="/stops">Choose another stop</Link></p>
+      </div>
+
+      {!loaded && <p>Loading buses…</p>}
+
+      {loaded && result.error && (
+        <div className="alert alert-error" role="alert" id="buses-to-stop-error">
+          <div>Buses could not be loaded. Try again.</div>
+        </div>
+      )}
+
+      {loaded && result.data && (
+        <ul className="schedule-departure-list" id="buses-to-stop-list">
+          {result.data.buses.map(({ trip }) => (
+            <li key={trip.id} className="schedule-departure-item" data-trip-id={trip.id}>
+              <span>Bus {trip.buses?.bus_number}</span>
+              <span>{trip.schedules?.routes?.name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export default BusesToStopPage
