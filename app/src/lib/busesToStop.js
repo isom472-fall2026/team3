@@ -8,6 +8,8 @@ export function busesOnTheWay(routeStopsAtStop, trips, updates) {
   )
 
   return (trips || []).flatMap((trip) => {
+    // Exactly 'active': a status written any other way ('Active') is not a running trip.
+    if (trip.status !== 'active') return []
     const routeId = trip.schedules?.route_id
     // A loop route can pass the same stop twice; the bus is still coming while either visit is ahead.
     const ahead = (routeStopsAtStop || []).find(

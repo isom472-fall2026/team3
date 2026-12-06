@@ -10,7 +10,7 @@ async function loadBusesToStop(stopId) {
     supabase.from('routes_stops').select('id, route_id').eq('stop_id', stopId),
     supabase
       .from('trips')
-      .select('id, schedule_id, trip_date, buses(bus_number), schedules(route_id, routes(name))')
+      .select('id, status, schedule_id, trip_date, buses(bus_number), schedules(route_id, routes(name))')
       .eq('status', 'active')
       .eq('trip_date', kuwaitToday()),
   ])
@@ -108,7 +108,11 @@ function BusesToStopPage() {
         </div>
       )}
 
-      {loaded && result.data && (
+      {loaded && result.data && result.data.buses.length === 0 && (
+        <p className="schedule-empty-notice" id="buses-to-stop-empty">No buses on the way to this stop.</p>
+      )}
+
+      {loaded && result.data && result.data.buses.length > 0 && (
         <ul className="schedule-departure-list" id="buses-to-stop-list">
           {result.data.buses.map(({ trip, estimate, scheduled }) => (
             <li key={trip.id} className="schedule-departure-item" data-trip-id={trip.id}>
