@@ -15,25 +15,33 @@ export function routeDelayAverages(routes, trips, delays, today) {
 
   const largestDelay = new Map()
   for (const d of delays || []) {
+    if (d.delay_minutes === null || d.delay_minutes === undefined) continue
     largestDelay.set(d.trip_id, Math.max(largestDelay.get(d.trip_id) ?? 0, d.delay_minutes))
   }
 
   return (routes || []).map((route) => {
-    const routeTrips = (trips || []).filter(
-      (t) =>
-        t.schedules?.route_id === route.id &&
-        COUNTED_STATUSES.includes(t.status) &&
-        days.has(t.trip_date),
+    const ranOnRoute = (trips || []).filter(
+      (t) => t.schedules?.route_id === route.id && COUNTED_STATUSES.includes(t.status),
     )
+    // A trip with no date cannot be placed in the 7 days, so it is left out and counted for the note.
+    const undated = ranOnRoute.filter((t) => !t.trip_date).length
+    const routeTrips = ranOnRoute.filter((t) => days.has(t.trip_date))
     // A trip with no delay_logs row ran on time, so it counts as 0 rather than being left out.
     const total = routeTrips.reduce((sum, t) => sum + (largestDelay.get(t.id) ?? 0), 0)
     return {
       id: route.id,
       name: route.name,
       trips: routeTrips.length,
+      undated,
       average: routeTrips.length > 0 ? Math.round(total / routeTrips.length) : null,
     }
   }).sort(byLargestAverage)
+}
+
+export function undatedNote(count) {
+  return count === 1
+    ? '1 trip without a date was not counted.'
+    : `${count} trips without a date were not counted.`
 }
 
 // Largest average first; a route with no trips has no average, so it goes last. Ties go A to Z.

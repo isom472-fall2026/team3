@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { kuwaitToday } from '../lib/kuwaitTime.js'
-import { last7Days, routeDelayAverages } from '../lib/routeDelays.js'
+import { last7Days, routeDelayAverages, undatedNote } from '../lib/routeDelays.js'
 
 async function loadRouteDelays() {
   const today = kuwaitToday()
   const days = last7Days(today)
-  const [routes, trips] = await Promise.all([
+  const [routes, trips, undatedTrips] = await Promise.all([
     supabase.from('routes').select('id, name'),
     supabase
       .from('trips')
       .select('id, status, trip_date, schedules(route_id)')
       .gte('trip_date', days[days.length - 1])
       .lte('trip_date', today),
+    supabase.from('trips').select('id, status, trip_date, schedules(route_id)').is('trip_date', null),
   ])
-  if (routes.error || trips.error) throw routes.error || trips.error
+  const failed = [routes, trips, undatedTrips].find((res) => res.error)
+  if (failed) throw failed.error
 
+  const allTrips = [...trips.data, ...undatedTrips.data]
   const tripIds = trips.data.map((t) => t.id)
   let delays = []
   if (tripIds.length > 0) {
@@ -24,7 +27,7 @@ async function loadRouteDelays() {
     delays = result.data
   }
 
-  return { from: days[days.length - 1], to: today, routes: routeDelayAverages(routes.data, trips.data, delays, today) }
+  return { from: days[days.length - 1], to: today, routes: routeDelayAverages(routes.data, allTrips, delays, today) }
 }
 
 // Staff-only: each route's average delay over the last 7 days, to spot unrealistic timetables (#111).
@@ -71,7 +74,12 @@ function RouteDelaysPage() {
             <tbody>
               {state.data.routes.map((r) => (
                 <tr key={r.id} data-route-id={r.id}>
-                  <td>{r.name}</td>
+                  <td>
+                    {r.name}
+                    {r.undated > 0 && (
+                      <div className="dashboard-not-enough" id={`route-undated-${r.id}`}>{undatedNote(r.undated)}</div>
+                    )}
+                  </td>
                   <td>{r.average !== null ? `${r.average} min` : '—'}</td>
                   <td>{r.trips}</td>
                 </tr>
