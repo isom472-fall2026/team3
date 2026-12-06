@@ -22,6 +22,7 @@ import DashboardPage from './DashboardPage.jsx'
 import NotStartedPage from './NotStartedPage.jsx'
 import TripProgressPage from './TripProgressPage.jsx'
 import FindRoutesPage from './FindRoutesPage.jsx'
+import BusesToStopPage from './BusesToStopPage.jsx'
 
 // The tabs in the bottom bar (prototype v2), in order. Each page below names the tab it
 // sits under; a tab opens its first page, and the pages of a tab are switched at the top.
@@ -52,6 +53,7 @@ export const pages = [
 
   { path: 'stops', label: 'Stops', section: 'stops', component: StopsPage },
   { path: 'nearest-stop', label: 'Near me', section: 'stops', component: ArrivalsPage },
+  { path: 'on-the-way', label: 'On the way', section: 'stops', component: BusesToStopPage },
 
   { path: 'start-trip', label: 'Start a trip', section: 'trips', component: StartTripPage, staffOnly: true },
   { path: 'test-bus', label: 'Test bus', section: 'trips', component: TestBusPage, staffOnly: true },

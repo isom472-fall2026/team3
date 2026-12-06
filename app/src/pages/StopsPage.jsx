@@ -90,6 +90,14 @@ function StopsPage() {
                   )}
                 </div>
                 <div className="stop-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary stop-map-btn"
+                    id={`buses-on-the-way-${stop.id}`}
+                    onClick={() => navigate(`/on-the-way?stop=${stop.id}`)}
+                  >
+                    Buses on the way
+                  </button>
                   {hasLocation ? (
                     <button
                       type="button"
