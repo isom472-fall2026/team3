@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../lib/supabase.js'
 import { kuwaitClock, kuwaitToday } from '../lib/kuwaitTime.js'
-import { busesOnTheWay, bySoonest, estimateFor } from '../lib/busesToStop.js'
+import { busesOnTheWay, bySoonest, estimateFor, latestDelayMinutes } from '../lib/busesToStop.js'
 
 async function loadBusesToStop(stopId) {
   const [stop, routeStops, trips] = await Promise.all([
@@ -42,7 +42,12 @@ async function loadBusesToStop(stopId) {
   if (failedDetail) throw failedDetail.error
 
   const buses = busesOnTheWay(routeStops.data, trips.data, updates.data)
-    .map((bus) => ({ ...bus, estimate: estimateFor(bus, stopTimes.data, delays.data) }))
+    .map((bus) => ({
+      ...bus,
+      estimate: estimateFor(bus, stopTimes.data, delays.data),
+      // No delay was added, so the time shown is the timetable time and is labelled as such.
+      scheduled: latestDelayMinutes(bus.trip.id, delays.data) === 0,
+    }))
     .sort(bySoonest)
   return { stop: stop.data, buses }
 }
@@ -105,12 +110,15 @@ function BusesToStopPage() {
 
       {loaded && result.data && (
         <ul className="schedule-departure-list" id="buses-to-stop-list">
-          {result.data.buses.map(({ trip, estimate }) => (
+          {result.data.buses.map(({ trip, estimate, scheduled }) => (
             <li key={trip.id} className="schedule-departure-item" data-trip-id={trip.id}>
               <span>Bus {trip.buses?.bus_number}</span>
               <span>{trip.schedules?.routes?.name}</span>
               {estimate ? (
-                <span className="trip-arrivals-time">{kuwaitClock(estimate)}</span>
+                <span className="trip-arrivals-time">
+                  {kuwaitClock(estimate)}
+                  {scheduled && <span className="trip-arrivals-none"> · Scheduled time</span>}
+                </span>
               ) : (
                 <span className="trip-arrivals-none">No estimate</span>
               )}

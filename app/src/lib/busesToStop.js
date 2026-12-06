@@ -18,7 +18,7 @@ export function busesOnTheWay(routeStopsAtStop, trips, updates) {
 }
 
 // The same "latest delay" rule as #32: newest logged_at wins, and only a positive delay moves the time.
-function latestDelayMinutes(tripId, delays) {
+export function latestDelayMinutes(tripId, delays) {
   const latest = (delays || [])
     .filter((d) => d.trip_id === tripId && d.logged_at)
     .sort((a, b) => Date.parse(b.logged_at) - Date.parse(a.logged_at))[0]
