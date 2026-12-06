@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { kuwaitToday } from '../lib/kuwaitTime.js'
-import { last7Days, routeDelayAverages, undatedNote } from '../lib/routeDelays.js'
+import { futureNote, last7Days, routeDelayAverages, undatedNote } from '../lib/routeDelays.js'
 
 async function loadRouteDelays() {
   const today = kuwaitToday()
   const days = last7Days(today)
-  const [routes, trips, undatedTrips] = await Promise.all([
+  const [routes, trips, undatedTrips, futureTrips] = await Promise.all([
     supabase.from('routes').select('id, name'),
     supabase
       .from('trips')
@@ -14,11 +14,12 @@ async function loadRouteDelays() {
       .gte('trip_date', days[days.length - 1])
       .lte('trip_date', today),
     supabase.from('trips').select('id, status, trip_date, schedules(route_id)').is('trip_date', null),
+    supabase.from('trips').select('id, status, trip_date, schedules(route_id)').gt('trip_date', today),
   ])
-  const failed = [routes, trips, undatedTrips].find((res) => res.error)
+  const failed = [routes, trips, undatedTrips, futureTrips].find((res) => res.error)
   if (failed) throw failed.error
 
-  const allTrips = [...trips.data, ...undatedTrips.data]
+  const allTrips = [...trips.data, ...undatedTrips.data, ...futureTrips.data]
   const tripIds = trips.data.map((t) => t.id)
   let delays = []
   if (tripIds.length > 0) {
@@ -78,6 +79,9 @@ function RouteDelaysPage() {
                     {r.name}
                     {r.undated > 0 && (
                       <div className="dashboard-not-enough" id={`route-undated-${r.id}`}>{undatedNote(r.undated)}</div>
+                    )}
+                    {r.future > 0 && (
+                      <div className="dashboard-not-enough" id={`route-future-${r.id}`}>{futureNote(r.future)}</div>
                     )}
                   </td>
                   <td>{r.average !== null ? `${r.average} min` : '—'}</td>
