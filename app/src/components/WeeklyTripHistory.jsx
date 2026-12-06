@@ -253,7 +253,7 @@ function WeeklyTripHistory({ user }) {
         .select('id, name')
         .order('name')
 
-      // 2. Query completed trips from Supabase within the last 7 days (Criteria 1 & 2)
+      // 2. Query every trip from Supabase within the last 7 days
       const { data: tripData, error: tripError } = await supabase
         .from('trips')
         .select(`
@@ -278,7 +278,6 @@ function WeeklyTripHistory({ user }) {
             )
           )
         `)
-        .in('status', ['Completed', 'completed'])
         .gte('trip_date', sevenDaysAgoStr)
         .lte('trip_date', todayStr)
         .order('trip_date', { ascending: false })
@@ -287,7 +286,7 @@ function WeeklyTripHistory({ user }) {
         if (tripError) {
           setDbNotice(`Supabase RLS notice: ${tripError.message}. Showing operational test data.`)
         } else {
-          setDbNotice('No completed trips recorded in database yet for the past 7 days. Showing operational test data.')
+          setDbNotice('No trips recorded in database yet for the past 7 days. Showing operational test data.')
         }
 
         // Fallback to sample data for testing/demo
@@ -323,13 +322,10 @@ function WeeklyTripHistory({ user }) {
     loadTripHistory()
   }, [loadTripHistory])
 
-  // Filter 1 & 2: Ensure strictly trips.status === "Completed" AND within last 7 days
-  const eligibleCompletedTrips = useMemo(() => {
+  // Every status is listed, not only completed trips, so a trip that has not finished
+  // shows "Not completed" in the Duration column (#103).
+  const tripsInWindow = useMemo(() => {
     return rawTrips.filter((trip) => {
-      // Criterion 1: trips.status is "Completed"
-      const isCompleted = (trip.status || '').toLowerCase() === 'completed'
-      if (!isCompleted) return false
-
       // Criterion 2: trips.trip_date within last 7 days from current date
       if (!trip.trip_date) return false
       const tripDateStr = String(trip.trip_date).split('T')[0]
@@ -338,20 +334,24 @@ function WeeklyTripHistory({ user }) {
     })
   }, [rawTrips, sevenDaysAgoStr, todayStr])
 
+  const completedCount = tripsInWindow.filter(
+    (trip) => (trip.status || '').toLowerCase() === 'completed'
+  ).length
+
   // Extract unique dates present in the 7-day completed trips for filter dropdown
   const uniqueTripDates = useMemo(() => {
     const dates = new Set()
-    eligibleCompletedTrips.forEach((t) => {
+    tripsInWindow.forEach((t) => {
       if (t.trip_date) {
         dates.add(String(t.trip_date).split('T')[0])
       }
     })
     return Array.from(dates).sort((a, b) => b.localeCompare(a))
-  }, [eligibleCompletedTrips])
+  }, [tripsInWindow])
 
   // Criterion 5: Filter and Sort by trips.trip_date or routes.id
   const filteredAndSortedTrips = useMemo(() => {
-    let result = [...eligibleCompletedTrips]
+    let result = [...tripsInWindow]
 
     // Filter by trips.trip_date
     if (filterDate !== 'all') {
@@ -406,7 +406,7 @@ function WeeklyTripHistory({ user }) {
     })
 
     return result
-  }, [eligibleCompletedTrips, filterDate, filterRoute, sortBy])
+  }, [tripsInWindow, filterDate, filterRoute, sortBy])
 
   const handleResetFilters = () => {
     setFilterDate('all')
@@ -429,7 +429,7 @@ function WeeklyTripHistory({ user }) {
         </div>
         <h2 className="dashboard-title">Weekly Trip History</h2>
         <p className="dashboard-subtitle">
-          Operational performance review for completed university bus routes across all campuses over the past week.
+          Operational performance review for university bus trips across all campuses over the past week.
         </p>
       </section>
 
@@ -439,7 +439,7 @@ function WeeklyTripHistory({ user }) {
           <div className="kpi-icon" aria-hidden="true">🏁</div>
           <div className="kpi-content">
             <span className="kpi-label">Completed Trips (7 Days)</span>
-            <span className="kpi-value">{eligibleCompletedTrips.length}</span>
+            <span className="kpi-value">{completedCount}</span>
             <span className="kpi-detail">Status: Completed only</span>
           </div>
         </div>
@@ -477,7 +477,7 @@ function WeeklyTripHistory({ user }) {
         <div className="toolbar-header">
           <h3>Filter & Sort Trip Records</h3>
           <span className="filter-counter">
-            Showing {filteredAndSortedTrips.length} of {eligibleCompletedTrips.length} completed trips
+            Showing {filteredAndSortedTrips.length} of {tripsInWindow.length} trips
           </span>
         </div>
 
@@ -574,16 +574,16 @@ function WeeklyTripHistory({ user }) {
         ) : filteredAndSortedTrips.length === 0 ? (
           <div className="empty-trips-card" id="empty-trips-notice">
             <div className="empty-icon">📋</div>
-            <h3>No Completed Trips Match the Selected Filters</h3>
+            <h3>No Trips Match the Selected Filters</h3>
             <p>
-              No trips with status <strong>"Completed"</strong> found for the selected date or route in the past 7 days.
+              No trips found for the selected date or route in the past 7 days.
             </p>
             <button
               type="button"
               onClick={handleResetFilters}
               className="btn btn-primary"
             >
-              Show All Completed Trips
+              Show All Trips
             </button>
           </div>
         ) : (
@@ -629,6 +629,9 @@ function WeeklyTripHistory({ user }) {
                     null
 
                   const dateStr = String(trip.trip_date || '').split('T')[0]
+                  const status = (trip.status || '').toLowerCase()
+                  const isCompleted = status === 'completed'
+                  const statusText = status ? status[0].toUpperCase() + status.slice(1) : 'Unknown'
 
                   return (
                     <tr
@@ -694,18 +697,20 @@ function WeeklyTripHistory({ user }) {
 
                       <td className="cell-duration">
                         <span className="time-tag" id={`duration-${trip.id}`}>
-                          {durationLabel(actualStart, actualCompletion)}
+                          {durationLabel(trip.status, actualStart, actualCompletion)}
                         </span>
                       </td>
 
-                      {/* Criterion 1: trips.status is "Completed" */}
                       <td className="cell-status">
-                        <span
-                          className="status-badge-completed"
-                          id={`trip-status-${trip.id}`}
-                        >
-                          ✓ Completed
-                        </span>
+                        {isCompleted ? (
+                          <span className="status-badge-completed" id={`trip-status-${trip.id}`}>
+                            ✓ Completed
+                          </span>
+                        ) : (
+                          <span className="time-tag" id={`trip-status-${trip.id}`}>
+                            {statusText}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   )
@@ -719,8 +724,8 @@ function WeeklyTripHistory({ user }) {
       {/* Compliance / Acceptance Verification Footer Note */}
       <footer className="dashboard-compliance-note">
         <p>
-          <strong>Operational Policy:</strong> Displays exclusively completed shuttle runs (
-          <code>trips.status = "Completed"</code>) within the active 7-day rolling window for Kuwait University CBA and Shadadiya transit operations.
+          <strong>Operational Policy:</strong> Lists every trip within the active 7-day rolling window; a duration is shown only for trips with
+          <code>trips.status = "completed"</code>.
         </p>
       </footer>
     </div>
