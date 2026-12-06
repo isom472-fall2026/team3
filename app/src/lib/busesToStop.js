@@ -19,11 +19,16 @@ export function busesOnTheWay(routeStopsAtStop, trips, updates) {
   })
 }
 
-// The same "latest delay" rule as #32: newest logged_at wins, and only a positive delay moves the time.
+// Newest first; a row with no logged_at cannot be placed in time, so it goes last (as in #32).
+function byNewest(a, b) {
+  if (!a.logged_at) return b.logged_at ? 1 : 0
+  if (!b.logged_at) return -1
+  return Date.parse(b.logged_at) - Date.parse(a.logged_at)
+}
+
+// The same "latest delay" rule as #32: the newest row wins, and only a positive delay moves the time.
 export function latestDelayMinutes(tripId, delays) {
-  const latest = (delays || [])
-    .filter((d) => d.trip_id === tripId && d.logged_at)
-    .sort((a, b) => Date.parse(b.logged_at) - Date.parse(a.logged_at))[0]
+  const latest = (delays || []).filter((d) => d.trip_id === tripId).sort(byNewest)[0]
   return latest?.delay_minutes > 0 ? latest.delay_minutes : 0
 }
 
