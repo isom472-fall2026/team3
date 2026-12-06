@@ -32,5 +32,15 @@ export function routeDelayAverages(routes, trips, delays, today) {
       trips: routeTrips.length,
       average: routeTrips.length > 0 ? Math.round(total / routeTrips.length) : null,
     }
-  })
+  }).sort(byLargestAverage)
+}
+
+// Largest average first; a route with no trips has no average, so it goes last. Ties go A to Z.
+function byLargestAverage(a, b) {
+  if (a.average !== b.average) {
+    if (a.average === null) return 1
+    if (b.average === null) return -1
+    return b.average - a.average
+  }
+  return (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' })
 }
