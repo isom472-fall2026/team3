@@ -20,6 +20,7 @@ import StopTimesPage from './StopTimesPage.jsx'
 import ArrivalsPage from './ArrivalsPage.jsx'
 import DashboardPage from './DashboardPage.jsx'
 import NotStartedPage from './NotStartedPage.jsx'
+import RouteDelaysPage from './RouteDelaysPage.jsx'
 import TripProgressPage from './TripProgressPage.jsx'
 import FindRoutesPage from './FindRoutesPage.jsx'
 import BusesToStopPage from './BusesToStopPage.jsx'
@@ -69,4 +70,5 @@ export const pages = [
 
   { path: 'dashboard', label: 'Dashboard', section: 'dashboard', component: DashboardPage, staffOnly: true },
   { path: 'not-started', label: 'Not started', section: 'dashboard', component: NotStartedPage, staffOnly: true },
+  { path: 'route-delays', label: 'Route delays', section: 'dashboard', component: RouteDelaysPage, staffOnly: true },
 ]
