@@ -25,6 +25,7 @@ import TripProgressPage from './TripProgressPage.jsx'
 import FindRoutesPage from './FindRoutesPage.jsx'
 import BusesToStopPage from './BusesToStopPage.jsx'
 import LateTripsPage from './LateTripsPage.jsx'
+import DelayMapPage from './DelayMapPage.jsx'
 
 // The tabs in the bottom bar (prototype v2), in order. Each page below names the tab it
 // sits under; a tab opens its first page, and the pages of a tab are switched at the top.
@@ -73,4 +74,5 @@ export const pages = [
   { path: 'not-started', label: 'Not started', section: 'dashboard', component: NotStartedPage, staffOnly: true },
   { path: 'route-delays', label: 'Route delays', section: 'dashboard', component: RouteDelaysPage, staffOnly: true },
   { path: 'late-trips', label: 'Late trips', section: 'dashboard', component: LateTripsPage, staffOnly: true },
+  { path: 'delay-map', label: 'Delay map', section: 'dashboard', component: DelayMapPage, staffOnly: true },
 ]
