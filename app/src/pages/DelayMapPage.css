@@ -1,0 +1,55 @@
+/* =========================================================
+   Delay map (#91): green on time, amber 5–9 min, red 10+ min
+   ========================================================= */
+.delay-map-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.delay-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.delay-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ku-black);
+}
+
+.delay-dot--green,
+.delay-marker--green .bus-marker-badge { background: #2e9e4f; color: #fff; }
+.delay-dot--amber,
+.delay-marker--amber .bus-marker-badge { background: #f2a516; color: var(--ku-black); }
+.delay-dot--red,
+.delay-marker--red .bus-marker-badge { background: #d93025; color: #fff; }
+
+.delay-map-popup {
+  display: grid;
+  gap: 2px;
+  min-width: 140px;
+}
+
+.delay-map-popup-bus {
+  font-weight: 800;
+}
+
+.delay-map-popup-route {
+  color: var(--text-secondary);
+}
+
+.delay-map-popup-delay {
+  font-weight: 700;
+}
+
+.delay-text--amber { color: #a66a00; }
+.delay-text--red { color: #d93025; }
