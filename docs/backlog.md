@@ -165,7 +165,7 @@ the story ID, the title, who built it, and what happened to it.
 | [#77](https://github.com/isom472-fall2026/team3/issues/77) | Student finds routes between two stops | Sara | done |
 | [#83](https://github.com/isom472-fall2026/team3/issues/83) | Staff sees how far each running trip has got | Ayah | done |
 | [#85](https://github.com/isom472-fall2026/team3/issues/85) | Staff compares scheduled and actual arrival times on a trip | Ayah | done |
-| [#88](https://github.com/isom472-fall2026/team3/issues/88) | Transportation coordinator adds a bus | Zeinab | not done |
+| [#88](https://github.com/isom472-fall2026/team3/issues/88) | Transportation coordinator adds a bus | Zeinab | done |
 | [#119](https://github.com/isom472-fall2026/team3/issues/119) | Staff switches a route off and on | Zeinab | done |
 | [#101](https://github.com/isom472-fall2026/team3/issues/101) | Staff sees a trip's delay history | Jumana | done |
 | [#102](https://github.com/isom472-fall2026/team3/issues/102) | Staff records a reason for a delay | Jumana | done |
