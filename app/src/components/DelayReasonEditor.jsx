@@ -6,10 +6,15 @@ function DelayReasonEditor({ delayId, currentReason, onSaved }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
 
   async function handleSave(e) {
     e.preventDefault()
     const reason = text.trim()
+    if (reason === '') {
+      setMessage('Write a reason first.')
+      return
+    }
     setSaving(true)
     // Only `reason` is sent, and only for this row's id.
     const { data, error } = await supabase
@@ -49,8 +54,21 @@ function DelayReasonEditor({ delayId, currentReason, onSaved }) {
         id={`delay-reason-input-${delayId}`}
         type="text"
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        style={{ borderColor: message ? 'var(--error-text)' : undefined }}
+        onChange={(e) => {
+          setText(e.target.value)
+          if (message) setMessage('')
+        }}
       />
+      {message && (
+        <div
+          className="field-error msg"
+          id={`delay-reason-error-${delayId}`}
+          style={{ color: 'var(--error-text)', fontSize: '13px', fontWeight: 600, marginTop: '4px' }}
+        >
+          {message}
+        </div>
+      )}
       <button type="submit" className="btn btn-primary" id={`delay-reason-save-${delayId}`} disabled={saving}>
         Save
       </button>
