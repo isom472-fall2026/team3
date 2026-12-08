@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { supabase } from '../lib/supabase.js'
 
 // Shown as "out of service", stored as 'out_of_service' (the buses status check).
 const STATUS_OPTIONS = [
@@ -8,13 +9,36 @@ const STATUS_OPTIONS = [
 ]
 
 // The staff-only "Add bus" form on the Buses page (#88).
-function AddBusForm() {
+function AddBusForm({ onAdded }) {
   const [busNumber, setBusNumber] = useState('')
   const [plateNumber, setPlateNumber] = useState('')
   const [status, setStatus] = useState('active')
+  const [saving, setSaving] = useState(false)
+  const [result, setResult] = useState(null) // { kind: 'error' | 'success', text }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setResult(null)
+    setSaving(true)
+    // .select() returns the new row, so the list can show it without a reload.
+    const { data, error } = await supabase
+      .from('buses')
+      .insert({ bus_number: busNumber.trim(), plate_number: plateNumber.trim(), status })
+      .select()
+    setSaving(false)
+    if (error || !data || data.length === 0) {
+      setResult({ kind: 'error', text: 'Bus could not be added. Try again.' })
+      return
+    }
+    onAdded(data[0])
+    setBusNumber('')
+    setPlateNumber('')
+    setStatus('active')
+    setResult({ kind: 'success', text: `Bus ${data[0].bus_number} added.` })
+  }
 
   return (
-    <form className="auth-form" id="add-bus-form" onSubmit={(e) => e.preventDefault()} noValidate>
+    <form className="auth-form" id="add-bus-form" onSubmit={handleSubmit} noValidate>
       <h3>Add bus</h3>
       <div className="form-group">
         <label htmlFor="add-bus-number">Bus number</label>
@@ -42,8 +66,17 @@ function AddBusForm() {
           ))}
         </select>
       </div>
-      <button type="submit" className="btn btn-primary" id="add-bus-save">
-        Add bus
+      {result && (
+        <div
+          className={`alert ${result.kind === 'error' ? 'alert-error' : 'alert-success'}`}
+          role={result.kind === 'error' ? 'alert' : 'status'}
+          id="add-bus-message"
+        >
+          {result.text}
+        </div>
+      )}
+      <button type="submit" className="btn btn-primary" id="add-bus-save" disabled={saving}>
+        {saving ? 'Adding…' : 'Add bus'}
       </button>
     </form>
   )

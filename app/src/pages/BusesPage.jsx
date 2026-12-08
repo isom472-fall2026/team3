@@ -83,7 +83,7 @@ function BusesPage() {
         <p>The KU bus fleet.</p>
       </div>
       {/* Only staff see the form (#88); the database also refuses an insert from anyone else. */}
-      {isStaff && <AddBusForm />}
+      {isStaff && <AddBusForm onAdded={(bus) => setBuses((prev) => [...prev, bus])} />}
       {loading && <p>Loading buses…</p>}
       {loadError && (
         <div className="alert alert-error" role="alert">
