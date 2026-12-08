@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../lib/supabase.js'
 import { kuwaitClock } from '../lib/kuwaitTime.js'
+import DelayReasonEditor from '../components/DelayReasonEditor.jsx'
 
 function isBlank(value) {
   return value == null || String(value).trim() === ''
@@ -102,6 +103,7 @@ function TripDelayHistoryPage() {
               </span>
               {' · '}
               <span>{isBlank(row.reason) ? 'No reason recorded' : row.reason}</span>
+              <DelayReasonEditor delayId={row.id} />
             </li>
           ))}
         </ul>
