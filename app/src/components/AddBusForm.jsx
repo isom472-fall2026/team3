@@ -8,6 +8,19 @@ const STATUS_OPTIONS = [
   { value: 'out_of_service', label: 'out of service' },
 ]
 
+// The same error style as the Add stop form, with colours from index.css.
+function FieldError({ id, children }) {
+  return (
+    <div
+      className="field-error msg"
+      id={id}
+      style={{ color: 'var(--error-text)', fontSize: '13px', fontWeight: 600, marginTop: '4px' }}
+    >
+      {children}
+    </div>
+  )
+}
+
 // The staff-only "Add bus" form on the Buses page (#88).
 function AddBusForm({ onAdded }) {
   const [busNumber, setBusNumber] = useState('')
@@ -15,10 +28,21 @@ function AddBusForm({ onAdded }) {
   const [status, setStatus] = useState('active')
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState(null) // { kind: 'error' | 'success', text }
+  const [errors, setErrors] = useState({}) // field -> message shown under it
+
+  // The checks run before anything is sent, so a rejected bus never reaches the database.
+  function validate() {
+    const found = {}
+    if (busNumber.trim() === '') found.busNumber = 'Enter a bus number.'
+    return found
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
     setResult(null)
+    const found = validate()
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
     setSaving(true)
     // .select() returns the new row, so the list can show it without a reload.
     const { data, error } = await supabase
@@ -34,6 +58,7 @@ function AddBusForm({ onAdded }) {
     setBusNumber('')
     setPlateNumber('')
     setStatus('active')
+    setErrors({})
     setResult({ kind: 'success', text: `Bus ${data[0].bus_number} added.` })
   }
 
@@ -46,8 +71,13 @@ function AddBusForm({ onAdded }) {
           id="add-bus-number"
           type="text"
           value={busNumber}
-          onChange={(e) => setBusNumber(e.target.value)}
+          style={{ borderColor: errors.busNumber ? 'var(--error-text)' : undefined }}
+          onChange={(e) => {
+            setBusNumber(e.target.value)
+            if (errors.busNumber) setErrors((prev) => ({ ...prev, busNumber: undefined }))
+          }}
         />
+        {errors.busNumber && <FieldError id="add-bus-number-error">{errors.busNumber}</FieldError>}
       </div>
       <div className="form-group">
         <label htmlFor="add-bus-plate">Plate number</label>
