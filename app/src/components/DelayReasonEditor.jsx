@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 
 // The "Add reason" control on one delay-history row (#102).
-function DelayReasonEditor({ delayId, onSaved }) {
+function DelayReasonEditor({ delayId, currentReason, onSaved }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [saving, setSaving] = useState(false)
@@ -23,15 +23,21 @@ function DelayReasonEditor({ delayId, onSaved }) {
     setOpen(false)
   }
 
+  const hasReason = currentReason != null && String(currentReason).trim() !== ''
+
   if (!open) {
     return (
       <button
         type="button"
         className="btn btn-secondary"
         id={`delay-reason-open-${delayId}`}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          // Editing starts from the saved text, so a small fix doesn't mean retyping it.
+          setText(hasReason ? currentReason : '')
+          setOpen(true)
+        }}
       >
-        Add reason
+        {hasReason ? 'Edit reason' : 'Add reason'}
       </button>
     )
   }

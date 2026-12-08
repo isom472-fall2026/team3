@@ -111,7 +111,7 @@ function TripDelayHistoryPage() {
               </span>
               {' · '}
               <span>{isBlank(row.reason) ? 'No reason recorded' : row.reason}</span>
-              <DelayReasonEditor delayId={row.id} onSaved={handleReasonSaved} />
+              <DelayReasonEditor delayId={row.id} currentReason={row.reason} onSaved={handleReasonSaved} />
             </li>
           ))}
         </ul>
