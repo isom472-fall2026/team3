@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 
+// The database allows at most 200 characters (delay_logs_reason_check).
+const MAX_REASON_LENGTH = 200
+
 // The "Add reason" control on one delay-history row (#102).
 function DelayReasonEditor({ delayId, currentReason, onSaved }) {
   const [open, setOpen] = useState(false)
@@ -13,6 +16,11 @@ function DelayReasonEditor({ delayId, currentReason, onSaved }) {
     const reason = text.trim()
     if (reason === '') {
       setMessage('Write a reason first.')
+      return
+    }
+    // Count characters the way Postgres does, so an emoji counts as one, not two.
+    if ([...reason].length > MAX_REASON_LENGTH) {
+      setMessage('Keep the reason under 200 characters.')
       return
     }
     setSaving(true)
