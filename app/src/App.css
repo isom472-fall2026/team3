@@ -402,7 +402,7 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #1f2937;
+  background-color: var(--ku-black-hover);
 }
 
 .btn-secondary,

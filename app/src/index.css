@@ -3,6 +3,8 @@
   --ku-blue: #0EACE3;
   --ku-gold: #F5D735;
   --ku-black: #000000;
+  /* Hover shade of the black primary button (was written in App.css). */
+  --ku-black-hover: #1f2937;
 
   /* White text on --ku-blue is only 2.6:1, so blue buttons use black text,
      and blue text on white uses this darker shade (5.3:1). */
