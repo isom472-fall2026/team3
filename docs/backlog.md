@@ -161,4 +161,16 @@ the story ID, the title, who built it, and what happened to it.
 
 | Story | Title | Who | State at the tag |
 |---|---|---|---|
-|  |  |  |  |
+| [#81](https://github.com/isom472-fall2026/team3/issues/81) | A trip finishes automatically at its last stop | Sara | done |
+| [#77](https://github.com/isom472-fall2026/team3/issues/77) | Student finds routes between two stops | Sara | done |
+| [#83](https://github.com/isom472-fall2026/team3/issues/83) | Staff sees how far each running trip has got | Ayah | done |
+| [#85](https://github.com/isom472-fall2026/team3/issues/85) | Staff compares scheduled and actual arrival times on a trip | Ayah | done |
+| [#88](https://github.com/isom472-fall2026/team3/issues/88) | Transportation coordinator adds a bus | Zeinab | done |
+| [#119](https://github.com/isom472-fall2026/team3/issues/119) | Staff switches a route off and on | Zeinab | done |
+| [#101](https://github.com/isom472-fall2026/team3/issues/101) | Staff sees a trip's delay history | Jumana | done |
+| [#102](https://github.com/isom472-fall2026/team3/issues/102) | Staff records a reason for a delay | Jumana | done |
+| [#103](https://github.com/isom472-fall2026/team3/issues/103) | Transportation staff can view completed trip durations | Abdulrahman (reassigned to him instead of Jumana) | done |
+| [#91](https://github.com/isom472-fall2026/team3/issues/91) | Staff sees every running bus on one map, coloured by delay | Roqaya | done |
+| [#92](https://github.com/isom472-fall2026/team3/issues/92) | Staff sees trips running 10 or more minutes late | Roqaya | done |
+| [#109](https://github.com/isom472-fall2026/team3/issues/109) | Student sees every bus on its way to a stop | Abdulrahman | done |
+| [#111](https://github.com/isom472-fall2026/team3/issues/111) | Staff sees each route's average delay for the last 7 days | Abdulrahman | done |
