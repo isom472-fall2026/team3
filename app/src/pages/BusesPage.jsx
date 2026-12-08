@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { kuwaitToday } from '../lib/kuwaitTime.js'
+import AddBusForm from '../components/AddBusForm.jsx'
 const STATUSES = ['active', 'maintenance', 'out_of_service']
 function BusesPage() {
   const [buses, setBuses] = useState([])
@@ -81,6 +82,8 @@ function BusesPage() {
         <h2>Buses</h2>
         <p>The KU bus fleet.</p>
       </div>
+      {/* Only staff see the form (#88); the database also refuses an insert from anyone else. */}
+      {isStaff && <AddBusForm onAdded={(bus) => setBuses((prev) => [...prev, bus])} />}
       {loading && <p>Loading buses…</p>}
       {loadError && (
         <div className="alert alert-error" role="alert">
