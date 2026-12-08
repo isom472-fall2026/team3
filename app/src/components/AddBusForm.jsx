@@ -34,6 +34,8 @@ function AddBusForm({ onAdded }) {
   function validate() {
     const found = {}
     if (busNumber.trim() === '') found.busNumber = 'Enter a bus number.'
+    // Spaces are trimmed before saving, so a spaces-only plate counts as empty too.
+    if (plateNumber.trim() === '') found.plateNumber = 'Enter a plate number.'
     return found
   }
 
@@ -85,8 +87,13 @@ function AddBusForm({ onAdded }) {
           id="add-bus-plate"
           type="text"
           value={plateNumber}
-          onChange={(e) => setPlateNumber(e.target.value)}
+          style={{ borderColor: errors.plateNumber ? 'var(--error-text)' : undefined }}
+          onChange={(e) => {
+            setPlateNumber(e.target.value)
+            if (errors.plateNumber) setErrors((prev) => ({ ...prev, plateNumber: undefined }))
+          }}
         />
+        {errors.plateNumber && <FieldError id="add-bus-plate-error">{errors.plateNumber}</FieldError>}
       </div>
       <div className="form-group">
         <label htmlFor="add-bus-status">Status</label>
