@@ -36,6 +36,8 @@ function AddBusForm({ onAdded }) {
     if (busNumber.trim() === '') found.busNumber = 'Enter a bus number.'
     // Spaces are trimmed before saving, so a spaces-only plate counts as empty too.
     if (plateNumber.trim() === '') found.plateNumber = 'Enter a plate number.'
+    // Kuwaiti plates are written like 12/34567: digits 0-9 and "/" only.
+    else if (!/^[0-9/]+$/.test(plateNumber.trim())) found.plateNumber = 'Plate number can only contain digits.'
     return found
   }
 
