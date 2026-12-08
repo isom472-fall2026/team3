@@ -55,7 +55,12 @@ function AddBusForm({ onAdded }) {
       .select()
     setSaving(false)
     if (error || !data || data.length === 0) {
-      setResult({ kind: 'error', text: 'Bus could not be added. Try again.' })
+      // 23505 is Postgres refusing a duplicate: bus_number and plate_number are both UNIQUE.
+      const duplicate = error?.code === '23505'
+      setResult({
+        kind: 'error',
+        text: duplicate ? 'This bus or plate number is already registered.' : 'Bus could not be added. Try again.',
+      })
       return
     }
     onAdded(data[0])
