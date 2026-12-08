@@ -24,15 +24,26 @@ function DelayReasonEditor({ delayId, currentReason, onSaved }) {
       return
     }
     setSaving(true)
-    // Only `reason` is sent, and only for this row's id.
-    const { data, error } = await supabase
-      .from('delay_logs')
-      .update({ reason })
-      .eq('id', delayId)
-      .select('id, reason')
+    let saved = null
+    try {
+      // Only `reason` is sent, and only for this row's id.
+      const { data, error } = await supabase
+        .from('delay_logs')
+        .update({ reason })
+        .eq('id', delayId)
+        .select('id, reason')
+      // A refused update can come back with no error and no rows, so both count as not saved.
+      if (!error && data && data.length > 0) saved = data[0]
+    } catch {
+      saved = null
+    }
     setSaving(false)
-    if (error || !data || data.length === 0) return
-    onSaved(delayId, data[0].reason)
+    if (!saved) {
+      // The field stays open with the text, so the coordinator can try again.
+      setMessage('Delay reason could not be saved.')
+      return
+    }
+    onSaved(delayId, saved.reason)
     setOpen(false)
   }
 
