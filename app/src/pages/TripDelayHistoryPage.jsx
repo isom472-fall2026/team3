@@ -64,6 +64,14 @@ function TripDelayHistoryPage() {
 
   const loading = Boolean(tripId) && state.tripId !== tripId
 
+  // Show a saved reason straight away; a reload reads the same value from delay_logs.
+  function handleReasonSaved(delayId, reason) {
+    setState((prev) => ({
+      ...prev,
+      rows: prev.rows.map((row) => (row.id === delayId ? { ...row, reason } : row)),
+    }))
+  }
+
   return (
     <div className="bus-confirmed-section" id="trip-delay-history-page">
       <div className="bus-content-intro">
@@ -103,7 +111,7 @@ function TripDelayHistoryPage() {
               </span>
               {' · '}
               <span>{isBlank(row.reason) ? 'No reason recorded' : row.reason}</span>
-              <DelayReasonEditor delayId={row.id} />
+              <DelayReasonEditor delayId={row.id} onSaved={handleReasonSaved} />
             </li>
           ))}
         </ul>
