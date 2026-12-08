@@ -1,5 +1,4 @@
 import { useEffect, useState, useMemo, useCallback } from 'react'
-import { Link } from 'react-router'
 import { supabase } from '../lib/supabase.js'
 import { durationLabel, durationMinutes, needsTimeCheck } from '../lib/tripDuration.js'
 
@@ -618,7 +617,6 @@ function WeeklyTripHistory({ user }) {
                   <th scope="col">Actual Completion</th>
                   <th scope="col">Duration</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Delays</th>
                 </tr>
               </thead>
               <tbody>
@@ -736,16 +734,6 @@ function WeeklyTripHistory({ user }) {
                             {statusText}
                           </span>
                         )}
-                      </td>
-
-                      <td className="cell-delays">
-                        <Link
-                          className="btn btn-secondary btn-sm"
-                          id={`trip-delays-link-${trip.id}`}
-                          to={`/trip-delay-history?tripId=${encodeURIComponent(trip.id)}`}
-                        >
-                          View delays
-                        </Link>
                       </td>
                     </tr>
                   )

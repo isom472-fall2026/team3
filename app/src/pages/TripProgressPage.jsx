@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { supabase } from '../lib/supabase.js'
 import { kuwaitToday } from '../lib/kuwaitTime.js'
 import { describeTrip, splitByDay } from '../lib/tripProgress.js'
@@ -47,13 +46,6 @@ function TripRow({ row, showDate }) {
       <div className="trip-progress-stops">
         <span className="trip-progress-last">{row.lastStop ?? 'Not at the first stop yet'}</span>
         {row.nextStop && <span className="trip-progress-next">Next: {row.nextStop}</span>}
-        <Link
-          className="btn btn-secondary btn-sm"
-          id={`trip-progress-delays-link-${row.id}`}
-          to={`/trip-delay-history?tripId=${encodeURIComponent(row.id)}`}
-        >
-          View delays
-        </Link>
       </div>
     </li>
   )
