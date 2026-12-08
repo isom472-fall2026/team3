@@ -169,7 +169,7 @@ the story ID, the title, who built it, and what happened to it.
 | [#119](https://github.com/isom472-fall2026/team3/issues/119) | Staff switches a route off and on | Zeinab | done |
 | [#101](https://github.com/isom472-fall2026/team3/issues/101) | Staff sees a trip's delay history | Jumana | done |
 | [#102](https://github.com/isom472-fall2026/team3/issues/102) | Staff records a reason for a delay | Jumana | done |
-| [#103](https://github.com/isom472-fall2026/team3/issues/103) | Transportation staff can view completed trip durations | Abdulrahman | done |
+| [#103](https://github.com/isom472-fall2026/team3/issues/103) | Transportation staff can view completed trip durations | Abdulrahman (reassigned to him instead of Jumana) | done |
 | [#91](https://github.com/isom472-fall2026/team3/issues/91) | Staff sees every running bus on one map, coloured by delay | Roqaya | done |
 | [#92](https://github.com/isom472-fall2026/team3/issues/92) | Staff sees trips running 10 or more minutes late | Roqaya | done |
 | [#109](https://github.com/isom472-fall2026/team3/issues/109) | Student sees every bus on its way to a stop | Abdulrahman | done |
