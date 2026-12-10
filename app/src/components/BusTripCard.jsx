@@ -210,6 +210,7 @@ function BusTripCard({ bus, isGuest }) {
             stops: stopsWithProgress,
             stopsLoadError,
           })
+          setError(false) // a later successful refresh clears an earlier failure (#241)
           setLoading(false)
           isInitialRef.current = false
         }
