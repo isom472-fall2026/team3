@@ -2291,6 +2291,8 @@
   border: 1px solid var(--error-border);
   color: var(--error-text);
   font-size: 13px;
+}
+
 .dashboard-suggested {
   font-weight: 700;
 }
@@ -2299,6 +2301,8 @@
   margin-top: 8px;
   font-size: 13px;
   color: var(--text-secondary);
+}
+
 /* =========================================================
    Next stops in the bus popup (#187)
    ========================================================= */
