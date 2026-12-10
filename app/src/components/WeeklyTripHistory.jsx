@@ -234,7 +234,7 @@ function generateSampleTrips(sevenDaysAgo, today, formatDateYMD) {
   return { sampleTrips, sampleRoutes: routesList }
 }
 
-function WeeklyTripHistory({ user }) {
+function WeeklyTripHistory() {
   const [rawTrips, setRawTrips] = useState([])
   const [availableRoutes, setAvailableRoutes] = useState([])
   const [loading, setLoading] = useState(true)
@@ -257,7 +257,8 @@ function WeeklyTripHistory({ user }) {
 
     try {
       // 1. Fetch live routes from Supabase
-      const { data: routeData, error: routeError } = await supabase
+      // A routes error is not reported on its own: the route filter falls back to the sample routes or an empty list.
+      const { data: routeData } = await supabase
         .from('routes')
         .select('id, name')
         .order('name')
@@ -328,7 +329,9 @@ function WeeklyTripHistory({ user }) {
   }, [today, sevenDaysAgo, todayStr, sevenDaysAgoStr, formatDateYMD])
 
   useEffect(() => {
-    loadTripHistory()
+    // Load after the first render rather than setting state synchronously inside the effect (#242).
+    const timer = setTimeout(loadTripHistory, 0)
+    return () => clearTimeout(timer)
   }, [loadTripHistory])
 
   // Every status is listed, not only completed trips, so a trip that has not finished
